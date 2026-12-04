@@ -26,16 +26,25 @@ Details per stage: see the `ai-log/` folder.
 
 ## How to run
 
-**Terminal 1 — API**
+**Terminal 1 — MariaDB**
+
+```bash
+cp .env.example .env              # first run only
+cp backend/.env.example backend/.env  # first run only
+docker compose up -d
+docker compose ps
+```
+If `backend/.env` already exists from Stage 9, add the database variables from `backend/.env.example`; use the same `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in both env files.
+
+**Terminal 2 — backend**
 
 ```bash
 cd backend
 npm ci
-# First run only: cp .env.example .env
 npm run dev
 ```
 
-**Terminal 2 — frontend**
+**Terminal 3 — frontend**
 
 ```bash
 cd frontend
@@ -43,6 +52,8 @@ npm ci
 # First run only: cp .env.example .env
 npm run dev
 ```
+
+To stop MariaDB without removing its data, run `docker compose down`. The reset command `docker compose down -v` deletes the database volume and re-runs `database/schema.sql` on the next start.
 
 ## Status
 - [x] Stage 1: static mockup
@@ -54,7 +65,8 @@ npm run dev
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ---
 
@@ -231,5 +243,7 @@ npm run dev
 | S9-R6 | README Stage 9 section + AI log               | [README.md](https://github.com/RealFace-24/RiderVault/blob/8766e74/README.md), [ai-log/etapa-09.md](https://github.com/RealFace-24/RiderVault/blob/8766e74/ai-log/etapa-09.md) | read |
 | S9-R7 | commit "Stage 9" pushed                       | [link to the commit](https://github.com/RealFace-24/RiderVault/commit/8766e74) | commit history |
 
+## Stage 10: MariaDB persistence and full CRUD
+The Express API now uses a MariaDB connection pool. Docker Compose starts the database and initializes the `users`, `categorii`, and `echipamente` tables from `database/schema.sql`. Equipment queries use parameterized SQL and a `LEFT JOIN` to include category names. The detail page supports editing and removing products. Data survives API and container restarts while the Compose volume is kept.
 
-
+The root `.env` configures Docker, and `backend/.env` configures the API connection. Copy each `.env.example` once and keep the shared database name, user, and password values aligned. Never commit either `.env` file.

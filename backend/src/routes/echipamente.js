@@ -1,41 +1,82 @@
 import { Router } from "express";
 import { validateProduct } from "../validation.js";
 
-export function createEchipamenteRouter(products) {
+const DEMO_USER_ID = 1;
+const PRODUCT_SELECT = `
+    SELECT e.id, e.denumire, e.in_stoc AS inStoc, e.stil, e.cantitate,
+           e.pret, e.created_at AS createdAt,
+           c.slug AS categorie, c.nume AS categorieNume
+    FROM echipamente e
+    LEFT JOIN categorii c ON c.id = e.categorie_id`;
+
+async function findCategoryId(db, slug) {
+    if (slug == null) return null;
+    const [rows] = await db.execute("SELECT id FROM categorii WHERE slug = ?", [slug]);
+    return rows[0]?.id ?? undefined;
+}
+
+export function createEchipamenteRouter(db) {
     const router = Router();
 
-    router.get("/", (_req, res) => res.json(products));
-
-    router.get("/:id", (req, res) => {
-        const product = products.find((item) => String(item.id) === req.params.id);
-        if (!product) return res.status(404).json({ error: "Product not found." });
-        return res.json(product);
+    router.get("/", async (_req, res) => {
+        const [rows] = await db.execute(`${PRODUCT_SELECT} WHERE e.user_id = ? ORDER BY e.id`, [DEMO_USER_ID]);
+        return res.json(rows.map((row) => ({ ...row, inStoc: Boolean(row.inStoc), pret: Number(row.pret) })));
     });
 
-    router.post("/", (req, res) => {
+    router.get("/:id", async (req, res) => {
+        const [rows] = await db.execute(`${PRODUCT_SELECT} WHERE e.id = ? AND e.user_id = ?`, [req.params.id, DEMO_USER_ID]);
+        if (!rows.length) return res.status(404).json({ error: "Product not found." });
+        return res.json({ ...rows[0], inStoc: Boolean(rows[0].inStoc), pret: Number(rows[0].pret) });
+    });
+
+    router.post("/", async (req, res) => {
         const { errors, data } = validateProduct(req.body);
         if (Object.keys(errors).length) return res.status(400).json({ error: "Invalid product data.", details: errors });
 
-        const nextId = Math.max(0, ...products.map((item) => Number(item.id) || 0)) + 1;
-        const product = { id: nextId, ...data };
-        products.push(product);
-        return res.status(201).json(product);
+        const categorieId = await findCategoryId(db, data.categorie);
+        if (categorieId === undefined) return res.status(400).json({ error: "Choose a valid product category." });
+        const [result] = await db.execute(
+            "INSERT INTO echipamente (user_id, categorie_id, denumire, in_stoc, stil, cantitate, pret) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            [DEMO_USER_ID, categorieId, data.denumire, data.inStoc, data.stil, data.cantitate, data.pret]
+        );
+        const [rows] = await db.execute(`${PRODUCT_SELECT} WHERE e.id = ? AND e.user_id = ?`, [result.insertId, DEMO_USER_ID]);
+        return res.status(201).json({ ...rows[0], inStoc: Boolean(rows[0].inStoc), pret: Number(rows[0].pret) });
     });
 
-    router.patch("/:id", (req, res) => {
-        const index = products.findIndex((item) => String(item.id) === req.params.id);
-        if (index === -1) return res.status(404).json({ error: "Product not found." });
+    router.patch("/:id", async (req, res) => {
         if (req.body && Object.hasOwn(req.body, "id")) return res.status(400).json({ error: "Product ID cannot be changed." });
         const { errors, data } = validateProduct(req.body, { partial: true });
         if (Object.keys(errors).length) return res.status(400).json({ error: "Invalid product data.", details: errors });
-        products[index] = { ...products[index], ...data };
-        return res.json(products[index]);
+
+        const [existing] = await db.execute("SELECT id FROM echipamente WHERE id = ? AND user_id = ?", [req.params.id, DEMO_USER_ID]);
+        if (!existing.length) return res.status(404).json({ error: "Product not found." });
+
+        const columns = { denumire: "denumire", inStoc: "in_stoc", stil: "stil", cantitate: "cantitate", pret: "pret" };
+        const assignments = [];
+        const values = [];
+        for (const [field, column] of Object.entries(columns)) {
+            if (Object.hasOwn(data, field)) {
+                assignments.push(`${column} = ?`);
+                values.push(data[field]);
+            }
+        }
+        if (Object.hasOwn(data, "categorie")) {
+            const categorieId = await findCategoryId(db, data.categorie);
+            if (categorieId === undefined) return res.status(400).json({ error: "Choose a valid product category." });
+            assignments.push("categorie_id = ?");
+            values.push(categorieId);
+        }
+        if (assignments.length) {
+            values.push(req.params.id, DEMO_USER_ID);
+            await db.execute(`UPDATE echipamente SET ${assignments.join(", ")} WHERE id = ? AND user_id = ?`, values);
+        }
+        const [rows] = await db.execute(`${PRODUCT_SELECT} WHERE e.id = ? AND e.user_id = ?`, [req.params.id, DEMO_USER_ID]);
+        return res.json({ ...rows[0], inStoc: Boolean(rows[0].inStoc), pret: Number(rows[0].pret) });
     });
 
-    router.delete("/:id", (req, res) => {
-        const index = products.findIndex((item) => String(item.id) === req.params.id);
-        if (index === -1) return res.status(404).json({ error: "Product not found." });
-        products.splice(index, 1);
+    router.delete("/:id", async (req, res) => {
+        const [result] = await db.execute("DELETE FROM echipamente WHERE id = ? AND user_id = ?", [req.params.id, DEMO_USER_ID]);
+        if (!result.affectedRows) return res.status(404).json({ error: "Product not found." });
         return res.status(204).end();
     });
 

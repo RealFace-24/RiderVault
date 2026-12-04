@@ -4,7 +4,7 @@ import { CATEGORII } from "../constants.js";
 import styles from "./EchipamentCard.module.css";
 
 export default function EchipamentCard({ echipament, onToggle, onDelete, onEdit }) {
-    const category = CATEGORII.find((item) => item.value === (echipament.categorie ?? "helmets"));
+    const category = CATEGORII.find((item) => item.value === (echipament.categorie ?? ""));
     return (
         <li
             className={echipament.inStoc ? styles.card : `${styles.card} ${styles.done}`}
@@ -35,7 +35,7 @@ export default function EchipamentCard({ echipament, onToggle, onDelete, onEdit 
                     <span className={`badge badge-${echipament.stil}`}>
                         {ETICHETE_STIL[echipament.stil] ?? echipament.stil} style
                     </span>
-                    <span className={styles.category}>{category?.label}</span>
+                    <span className={styles.category}>{echipament.categorieNume ?? category?.label ?? "Uncategorized"}</span>
                     <strong className={styles.price}>{Number(echipament.pret ?? 0).toFixed(2)} RON</strong>
                     {echipament.inStoc && Number(echipament.cantitate) <= 3 && <span className={styles.lowStock}>Low stock · {echipament.cantitate} left</span>}
                 </div>
