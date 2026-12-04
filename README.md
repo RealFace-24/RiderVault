@@ -247,3 +247,17 @@ npm run dev
 The Express API now uses a MariaDB connection pool. Docker Compose starts the database and initializes the `users`, `categorii`, and `echipamente` tables from `database/schema.sql`. Equipment queries use parameterized SQL and a `LEFT JOIN` to include category names. The detail page supports editing and removing products. Data survives API and container restarts while the Compose volume is kept.
 
 The root `.env` configures Docker, and `backend/.env` configures the API connection. Copy each `.env.example` once and keep the shared database name, user, and password values aligned. Never commit either `.env` file.
+
+## Stage 10 Checklist
+
+| ID     | Requirement                                               | Where to check | How to check |
+| :----- | :-------------------------------------------------------- | :------------- | :----------- |
+| S10-R1 | MariaDB schema defines users, categories, and equipment   | `database/schema.sql` | inspect tables and columns |
+| S10-R2 | Primary and foreign keys enforce the required relations   | `database/schema.sql` | inspect PK, FK, and delete rules |
+| S10-R3 | API connects to MariaDB and persists equipment            | `backend/src/db.js`, `backend/src/server.js` | restart the API and reload the list |
+| S10-R4 | Equipment CRUD uses parameterized SQL                     | `backend/src/routes/echipamente.js` | inspect SQL and call the REST routes |
+| S10-R5 | Categories are returned and joined to equipment           | `backend/src/routes/categorii.js`, `backend/src/routes/echipamente.js` | open `/categorii` and `/echipamente` |
+| S10-R6 | Product details support editing and removing equipment    | `frontend/src/pages/EchipamentDetaliuPage.jsx` | edit and remove from a product detail page |
+| S10-R7 | `.env` files and secrets are excluded from Git            | `.gitignore`, `.env.example` files | run `git status --short --ignored` |
+| S10-R8 | Docker Compose starts MariaDB with persistent storage     | `docker-compose.yml`, `database/schema.sql` | run `docker compose up -d`, then `docker compose down -v` on test data only |
+| S10-R9 | Stage 10 commit is published                              | [link to the commit](https://github.com/RealFace-24/RiderVault/commit/2c20d84) | open the commit in GitHub |
