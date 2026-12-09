@@ -20,8 +20,11 @@ export default function EchipamentForm({ onAdd, initialProduct, onCancel }) {
             return `Product name must be ${DENUMIRE_MAX} characters or fewer.`;
         }
         const c = Number(cantitate);
-        if (!Number.isInteger(c) || c < 1) {
-            return "Quantity must be a positive whole number (at least 1).";
+        const minimumQuantity = initialProduct && !initialProduct.inStoc ? 0 : 1;
+        if (!Number.isInteger(c) || c < minimumQuantity) {
+            return minimumQuantity === 0
+                ? "Quantity must be a non-negative whole number."
+                : "Quantity must be a positive whole number (at least 1).";
         }
         if (!Number.isFinite(Number(pret)) || Number(pret) <= 0) return "Enter a valid price greater than zero.";
         return "";
@@ -101,7 +104,10 @@ export default function EchipamentForm({ onAdd, initialProduct, onCancel }) {
                     value={cantitate}
                     onChange={(e) => setCantitate(e.target.value)}
                     aria-invalid={Boolean(
-                        eroare && (!Number.isInteger(Number(cantitate)) || Number(cantitate) < 1)
+                        eroare && (
+                            !Number.isInteger(Number(cantitate))
+                            || Number(cantitate) < (initialProduct && !initialProduct.inStoc ? 0 : 1)
+                        )
                     )}
                     data-testid="form-cantitate"
                 />
