@@ -260,4 +260,4 @@ The root `.env` configures Docker, and `backend/.env` configures the API connect
 | S10-R6 | Product details support editing and removing equipment    | `frontend/src/pages/EchipamentDetaliuPage.jsx` | edit and remove from a product detail page |
 | S10-R7 | `.env` files and secrets are excluded from Git            | `.gitignore`, `.env.example` files | run `git status --short --ignored` |
 | S10-R8 | Docker Compose starts MariaDB with persistent storage     | `docker-compose.yml`, `database/schema.sql` | run `docker compose up -d`, then `docker compose down -v` on test data only |
-| S10-R9 | Stage 10 commit is published                              | [link to the commit](https://github.com/RealFace-24/RiderVault/commit/2c20d84) | open the commit in GitHub |
+| S10-R9 | Stage 10 commit is published                              | [link to the commit](https://github.com/RealFace-24/RiderVault/commit/0c5f6b7) | open the commit in GitHub |
