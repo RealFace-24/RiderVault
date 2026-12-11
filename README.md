@@ -261,14 +261,14 @@ The root `.env` configures Docker, and `backend/.env` configures the API connect
 
 | ID     | Requirement                                               | Where to check | How to check |
 | :----- | :-------------------------------------------------------- | :------------- | :----------- |
-| S10-R1 | MariaDB schema defines users, categories, and equipment   | `database/schema.sql` | inspect tables and columns |
-| S10-R2 | Primary and foreign keys enforce the required relations   | `database/schema.sql` | inspect PK, FK, and delete rules |
-| S10-R3 | API connects to MariaDB and persists equipment            | `backend/src/db.js`, `backend/src/server.js` | restart the API and reload the list |
-| S10-R4 | Equipment CRUD uses parameterized SQL                     | `backend/src/routes/echipamente.js` | inspect SQL and call the REST routes |
-| S10-R5 | Categories are returned and joined to equipment           | `backend/src/routes/categorii.js`, `backend/src/routes/echipamente.js` | open `/categorii` and `/echipamente` |
-| S10-R6 | Product details support editing and removing equipment    | `frontend/src/pages/EchipamentDetaliuPage.jsx` | edit and remove from a product detail page |
-| S10-R7 | `.env` files and secrets are excluded from Git            | `.gitignore`, `.env.example` files | run `git status --short --ignored` |
-| S10-R8 | Docker Compose starts MariaDB with persistent storage     | `docker-compose.yml`, `database/schema.sql` | run `docker compose up -d`, then `docker compose down -v` on test data only |
+| S10-R1 | MariaDB schema defines users, categories, and equipment   | [`schema.sql` L3–L31](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/database/schema.sql#L3-L31) | inspect tables and columns |
+| S10-R2 | Primary and foreign keys enforce the required relations   | [`schema.sql` L3–L31](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/database/schema.sql#L3-L31) | inspect PK, FK, and delete rules |
+| S10-R3 | API connects to MariaDB and persists equipment            | [`db.js` L1–L13](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/backend/src/db.js#L1-L13), [`server.js` L1–L16](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/backend/src/server.js#L1-L16) | restart the API and reload the list |
+| S10-R4 | Equipment CRUD uses parameterized SQL                     | [`echipamente.js` L21–L117](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/backend/src/routes/echipamente.js#L21-L117) | inspect SQL and call the REST routes |
+| S10-R5 | Categories are returned and joined to equipment           | [`categorii.js` L3–L10](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/backend/src/routes/categorii.js#L3-L10), [`echipamente.js` L4–L9](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/backend/src/routes/echipamente.js#L4-L9) | open `/categorii` and `/echipamente` |
+| S10-R6 | Product details support editing and removing equipment    | [`EchipamentDetaliuPage.jsx` L58–L77](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/frontend/src/pages/EchipamentDetaliuPage.jsx#L58-L77), [`L116–L120`](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/frontend/src/pages/EchipamentDetaliuPage.jsx#L116-L120) | edit and remove from a product detail page |
+| S10-R7 | `.env` files and secrets are excluded from Git            | [`.gitignore` L1–L6](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/.gitignore#L1-L6), [`backend/.gitignore` L1–L3](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/backend/.gitignore#L1-L3), [`.env.example` L1–L5](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/.env.example#L1-L5), [`backend/.env.example` L1–L7](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/backend/.env.example#L1-L7) | run `git status --short --ignored` |
+| S10-R8 | Docker Compose starts MariaDB with persistent storage     | [`docker-compose.yml` L1–L24](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/docker-compose.yml#L1-L24), [`schema.sql` L3–L31](https://github.com/RealFace-24/RiderVault/blob/0c5f6b7/database/schema.sql#L3-L31) | run `docker compose up -d`, then `docker compose down -v` on test data only |
 | S10-R9 | Stage 10 commit is published                              | [link to the commit](https://github.com/RealFace-24/RiderVault/commit/0c5f6b7) | open the commit in GitHub |
 
 ## Stage 11: authentication with JWT
@@ -278,4 +278,20 @@ Demo accounts (both use `parola123`):
 - Ana Demo: `ana@ridervault.local`
 - Bogdan Demo: `bogdan@ridervault.local`
 
-Registration creates a third account and signs it in. New accounts start with an empty inventory. See [ai-log/etapa-11.md](ai-log/etapa-11.md) for implementation notes. The Stage 11 checklist with commit permalink is added after the implementation commit is published.
+Registration creates a third account and signs it in. New accounts start with an empty inventory. See [ai-log/etapa-11.md](ai-log/etapa-11.md) for implementation notes.
+
+## Stage 11 Checklist
+
+| ID     | Requirement                                                     | Where to check | How to check |
+| :----- | :-------------------------------------------------------------- | :------------- | :----------- |
+| S11-R1 | Users can register and sign in with securely hashed passwords   | [`auth.js` L29–L74](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/backend/src/routes/auth.js#L29-L74) | register, then sign in with the account |
+| S11-R2 | The API requires a strong JWT secret and issues expiring tokens | [`server.js` L5–L9](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/backend/src/server.js#L5-L9), [`auth.js` L18–L23](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/backend/src/routes/auth.js#L18-L23) | start without a valid secret and inspect login response |
+| S11-R3 | Protected routes identify the user from the Bearer token       | [`auth.js` L7–L28](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/backend/src/middleware/auth.js#L7-L28) | call protected routes without and with a token |
+| S11-R4 | Equipment data is isolated by authenticated user                | [`echipamente.js` L24–L56](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/backend/src/routes/echipamente.js#L24-L56), [`L59–L114`](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/backend/src/routes/echipamente.js#L59-L114) | sign in as both demo users and compare inventories |
+| S11-R5 | Users can register, log in, refresh, and log out in the UI       | [`AuthContext.jsx` L6–L59](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/frontend/src/auth/AuthContext.jsx#L6-L59), [`LoginPage.jsx` L6–L74](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/frontend/src/pages/LoginPage.jsx#L6-L74), [`RegisterPage.jsx` L8–L103](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/frontend/src/pages/RegisterPage.jsx#L8-L103), [`Layout.jsx` L1–L100](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/frontend/src/components/Layout.jsx#L1-L100) | use the auth forms and refresh an authenticated page |
+| S11-R6 | The UI redirects unauthenticated visitors from protected pages  | [`ProtectedRoute.jsx` L4–L9](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/frontend/src/auth/ProtectedRoute.jsx#L4-L9) | open a protected URL while logged out |
+| S11-R7 | Demo users have separate seeded inventories                     | [`schema.sql` L33–L40](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/database/schema.sql#L33-L40), [`L50–L73`](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/database/schema.sql#L50-L73) | sign in as Ana and Bogdan and compare products |
+| S11-R8 | Stage 11 implementation is documented                          | [`etapa-11.md` L10–L38](https://github.com/RealFace-24/RiderVault/blob/c6b4bf3/ai-log/etapa-11.md#L10-L38) | review the implementation log |
+| S11-R9 | Stage 11 implementation commit is published                     | [link to the commit](https://github.com/RealFace-24/RiderVault/commit/c6b4bf3) | open the commit on GitHub |
+
+
