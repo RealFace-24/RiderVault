@@ -9,7 +9,7 @@ A web platform and online shop interface for motorcycle riding gear, tracking pr
 | inStock     | boolean      | toggled from the list, default false |
 | ridingStyle | fixed values | Urban, Touring, Sport                |
 | category    | relation     | Helmets, Jackets, Gloves, Boots      |
-| user        | relation     | the owner of the item (from week 11) |
+| user        | relation     | the owner of each product, taken from the authenticated account (Stage 11) |
 
 Sample data used across all stages:
 1. Cască Shoei GT-Air 3, active, Touring
@@ -34,7 +34,15 @@ cp backend/.env.example backend/.env  # first run only
 docker compose up -d
 docker compose ps
 ```
-If `backend/.env` already exists from Stage 9, add the database variables from `backend/.env.example`; use the same `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in both env files.
+If `backend/.env` already exists from Stage 9, add the database variables from `backend/.env.example`; use the same `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in both env files. Add `JWT_SECRET` and `JWT_EXPIRES_IN` from the backend example too. Replace the public JWT placeholder with a private random secret of at least 32 characters. Generate one from `backend/` with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Keep the generated value only in `backend/.env`; never commit it. The API refuses to start when the secret is missing or shorter than 32 characters.
+
+When upgrading an existing Stage 10 database, the schema now creates two demo accounts and separate inventories. MariaDB runs `database/schema.sql` only for a new volume. To recreate the database, first export anything you need to keep, then run `docker compose down -v` followed by `docker compose up -d`. `down -v` permanently deletes the current local database volume.
 
 **Terminal 2 — backend**
 
@@ -66,7 +74,8 @@ To stop MariaDB without removing its data, run `docker compose down`. The reset 
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 
 ---
 
@@ -261,3 +270,12 @@ The root `.env` configures Docker, and `backend/.env` configures the API connect
 | S10-R7 | `.env` files and secrets are excluded from Git            | `.gitignore`, `.env.example` files | run `git status --short --ignored` |
 | S10-R8 | Docker Compose starts MariaDB with persistent storage     | `docker-compose.yml`, `database/schema.sql` | run `docker compose up -d`, then `docker compose down -v` on test data only |
 | S10-R9 | Stage 10 commit is published                              | [link to the commit](https://github.com/RealFace-24/RiderVault/commit/0c5f6b7) | open the commit in GitHub |
+
+## Stage 11: authentication with JWT
+RiderVault now supports account registration and sign-in. Passwords are stored as bcrypt hashes, and the API refuses to start without a private JWT secret. The gear catalog and product detail routes require a Bearer token; every equipment query uses the authenticated user's ID, so accounts have separate inventories. The token is stored in `localStorage` for this coursework stage and is cleared on sign-out or when an expired token receives a 401 response.
+
+Demo accounts (both use `parola123`):
+- Ana Demo: `ana@ridervault.local`
+- Bogdan Demo: `bogdan@ridervault.local`
+
+Registration creates a third account and signs it in. New accounts start with an empty inventory. See [ai-log/etapa-11.md](ai-log/etapa-11.md) for implementation notes. The Stage 11 checklist with commit permalink is added after the implementation commit is published.

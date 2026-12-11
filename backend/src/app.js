@@ -1,7 +1,9 @@
 import express from "express";
 import cors from "cors";
+import { createAuthRouter } from "./routes/auth.js";
 import { createEchipamenteRouter } from "./routes/echipamente.js";
 import { createCategoriiRouter } from "./routes/categorii.js";
+import { requireAuth } from "./middleware/auth.js";
 
 export function createApp(db) {
     const app = express();
@@ -12,11 +14,13 @@ export function createApp(db) {
         await db.query("SELECT 1");
         return res.json({ status: "ok" });
     });
+    app.use("/auth", createAuthRouter(db));
     app.use("/categorii", createCategoriiRouter(db));
-    app.use("/echipamente", createEchipamenteRouter(db));
+    app.use("/echipamente", requireAuth, createEchipamenteRouter(db));
     app.use((_req, res) => res.status(404).json({ error: "Route not found." }));
     app.use((error, _req, res, _next) => {
         if (error instanceof SyntaxError && "body" in error) return res.status(400).json({ error: "Request body must be valid JSON." });
+        if (error.code === "ER_NO_REFERENCED_ROW_2") return res.status(400).json({ error: "The selected category does not exist." });
         console.error(error);
         return res.status(500).json({ error: "Internal server error." });
     });

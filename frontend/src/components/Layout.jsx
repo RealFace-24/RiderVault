@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 import styles from "./Layout.module.css";
 
 function navClass({ isActive }) {
@@ -18,12 +19,19 @@ function temaInitiala() {
 
 export default function Layout() {
     const [tema, setTema] = useState(temaInitiala);
+    const { user, logout } = useAuth();
+    const navigate = useNavigate();
 
     function handleTema() {
         const noua = tema === "light" ? "dark" : "light";
         setTema(noua);
         document.documentElement.dataset.theme = noua;
         window.localStorage.setItem("ridervault-theme", noua);
+    }
+
+    function handleLogout() {
+        logout();
+        navigate("/login", { replace: true, state: null });
     }
 
     return (
@@ -35,12 +43,21 @@ export default function Layout() {
                     <span className={styles.tagline}>GEAR UP. RIDE OUT.</span>
                     <div className={styles.actions}>
                         <nav className={styles.nav} data-testid="nav">
-                            <NavLink to="/" end className={navClass}>
-                                Gear
-                            </NavLink>
-                            <NavLink to="/despre" className={navClass}>
-                                About
-                            </NavLink>
+                            {user && <NavLink to="/" end className={navClass}>Gear</NavLink>}
+                            <NavLink to="/despre" className={navClass}>About</NavLink>
+                            {user ? (
+                                <>
+                                    <span className={styles.user} data-testid="current-user">{user.nume}</span>
+                                    <button type="button" className={styles.logout} onClick={handleLogout} data-testid="logout">
+                                        Sign out
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <NavLink to="/login" className={navClass}>Sign in</NavLink>
+                                    <NavLink to="/register" className={navClass}>Create account</NavLink>
+                                </>
+                            )}
                         </nav>
                         <button
                             type="button"
@@ -53,17 +70,21 @@ export default function Layout() {
                     </div>
                 </div>
             </header>
-            <div className={styles.categoryBar} aria-label="Categorii echipamente">
-                <div className={styles.categoryInner}><a href="/#catalog">HELMETS</a><a href="/#catalog">JACKETS</a><a href="/#catalog">GLOVES</a><a href="/#catalog">BOOTS</a><a href="/#catalog">PROTECTION</a></div>
-            </div>
-
+            {user && (
+                <div className={styles.categoryBar} aria-label="Gear categories">
+                    <div className={styles.categoryInner}>
+                        <a href="/#catalog">HELMETS</a>
+                        <a href="/#catalog">JACKETS</a>
+                        <a href="/#catalog">GLOVES</a>
+                        <a href="/#catalog">BOOTS</a>
+                        <a href="/#catalog">PROTECTION</a>
+                    </div>
+                </div>
+            )}
             <main className={styles.main}>
                 <Outlet />
             </main>
-
-            <footer className={styles.footer}>
-                RiderVault — Motorcycle gear for every ride
-            </footer>
+            <footer className={styles.footer}>RiderVault — Motorcycle gear for every ride</footer>
         </>
     );
 }

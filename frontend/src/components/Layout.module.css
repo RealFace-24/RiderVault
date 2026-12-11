@@ -89,3 +89,23 @@
     padding: 24px 16px;
 }
 @media (max-width: 700px) { .tagline { display:none; }.categoryInner { justify-content:flex-start; overflow-x:auto; }.categoryInner a { padding:10px 13px; white-space:nowrap; } }
+
+.user {
+    padding: 0 8px;
+    color: var(--header-text);
+    font-weight: 650;
+}
+
+.logout {
+    padding: 6px 12px;
+    border: 1px solid var(--header-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--header-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.logout:hover {
+    background: var(--nav-hover);
+}

@@ -30,9 +30,14 @@ CREATE TABLE IF NOT EXISTS echipamente (
     INDEX idx_echipamente_categorie (categorie_id)
 ) ENGINE=InnoDB;
 
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'RiderVault Demo', 'demo@ridervault.local', 'not-used-until-stage-11')
-ON DUPLICATE KEY UPDATE nume = VALUES(nume);
+-- Both demo accounts use the password "parola123". Only its bcrypt hash is stored.
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+    (1, 'Ana Demo', 'ana@ridervault.local', '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC'),
+    (2, 'Bogdan Demo', 'bogdan@ridervault.local', '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC')
+ON DUPLICATE KEY UPDATE
+    nume = VALUES(nume),
+    email = VALUES(email),
+    parola_hash = VALUES(parola_hash);
 
 INSERT INTO categorii (slug, nume) VALUES
     ('helmets', 'Helmets'),
@@ -44,25 +49,25 @@ ON DUPLICATE KEY UPDATE nume = VALUES(nume);
 
 INSERT INTO echipamente (id, user_id, categorie_id, denumire, in_stoc, stil, cantitate, pret)
 SELECT 4, 1, id, 'TCX X-Blend Boots', FALSE, 'urban', 2, 289.99 FROM categorii WHERE slug = 'boots'
-ON DUPLICATE KEY UPDATE denumire = VALUES(denumire);
+ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), categorie_id = VALUES(categorie_id), denumire = VALUES(denumire), in_stoc = VALUES(in_stoc), stil = VALUES(stil), cantitate = VALUES(cantitate), pret = VALUES(pret);
 INSERT INTO echipamente (id, user_id, categorie_id, denumire, in_stoc, stil, cantitate, pret)
 SELECT 5, 1, id, 'HJC Helmet', FALSE, 'urban', 5, 549.99 FROM categorii WHERE slug = 'helmets'
-ON DUPLICATE KEY UPDATE denumire = VALUES(denumire);
+ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), categorie_id = VALUES(categorie_id), denumire = VALUES(denumire), in_stoc = VALUES(in_stoc), stil = VALUES(stil), cantitate = VALUES(cantitate), pret = VALUES(pret);
 INSERT INTO echipamente (id, user_id, categorie_id, denumire, in_stoc, stil, cantitate, pret)
 SELECT 6, 1, id, 'Shoei NXR2 Full-Face Helmet', TRUE, 'sport', 4, 1299.99 FROM categorii WHERE slug = 'helmets'
-ON DUPLICATE KEY UPDATE denumire = VALUES(denumire);
+ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), categorie_id = VALUES(categorie_id), denumire = VALUES(denumire), in_stoc = VALUES(in_stoc), stil = VALUES(stil), cantitate = VALUES(cantitate), pret = VALUES(pret);
 INSERT INTO echipamente (id, user_id, categorie_id, denumire, in_stoc, stil, cantitate, pret)
 SELECT 7, 1, id, 'Revit Sand 4 H2O Touring Jacket', TRUE, 'touring', 3, 1199.99 FROM categorii WHERE slug = 'jackets'
-ON DUPLICATE KEY UPDATE denumire = VALUES(denumire);
+ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), categorie_id = VALUES(categorie_id), denumire = VALUES(denumire), in_stoc = VALUES(in_stoc), stil = VALUES(stil), cantitate = VALUES(cantitate), pret = VALUES(pret);
 INSERT INTO echipamente (id, user_id, categorie_id, denumire, in_stoc, stil, cantitate, pret)
 SELECT 8, 1, id, 'Alpinestars SMX-1 Air v2 Gloves', TRUE, 'sport', 8, 399.99 FROM categorii WHERE slug = 'gloves'
-ON DUPLICATE KEY UPDATE denumire = VALUES(denumire);
+ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), categorie_id = VALUES(categorie_id), denumire = VALUES(denumire), in_stoc = VALUES(in_stoc), stil = VALUES(stil), cantitate = VALUES(cantitate), pret = VALUES(pret);
 INSERT INTO echipamente (id, user_id, categorie_id, denumire, in_stoc, stil, cantitate, pret)
-SELECT 9, 1, id, 'Forma Adventure Low Motorcycle Boots', FALSE, 'touring', 0, 799.99 FROM categorii WHERE slug = 'boots'
-ON DUPLICATE KEY UPDATE denumire = VALUES(denumire);
+SELECT 9, 2, id, 'Forma Adventure Low Motorcycle Boots', FALSE, 'touring', 0, 799.99 FROM categorii WHERE slug = 'boots'
+ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), categorie_id = VALUES(categorie_id), denumire = VALUES(denumire), in_stoc = VALUES(in_stoc), stil = VALUES(stil), cantitate = VALUES(cantitate), pret = VALUES(pret);
 INSERT INTO echipamente (id, user_id, categorie_id, denumire, in_stoc, stil, cantitate, pret)
-SELECT 10, 1, id, 'Five Stunt Evo Urban Gloves', TRUE, 'urban', 6, 249.99 FROM categorii WHERE slug = 'gloves'
-ON DUPLICATE KEY UPDATE denumire = VALUES(denumire);
+SELECT 10, 2, id, 'Five Stunt Evo Urban Gloves', TRUE, 'urban', 6, 249.99 FROM categorii WHERE slug = 'gloves'
+ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), categorie_id = VALUES(categorie_id), denumire = VALUES(denumire), in_stoc = VALUES(in_stoc), stil = VALUES(stil), cantitate = VALUES(cantitate), pret = VALUES(pret);
 INSERT INTO echipamente (id, user_id, categorie_id, denumire, in_stoc, stil, cantitate, pret)
-SELECT 11, 1, id, 'Dainese Wave D1 Back Protector', TRUE, 'touring', 2, 479.99 FROM categorii WHERE slug = 'protection'
-ON DUPLICATE KEY UPDATE denumire = VALUES(denumire);
+SELECT 11, 2, id, 'Dainese Wave D1 Back Protector', TRUE, 'touring', 2, 479.99 FROM categorii WHERE slug = 'protection'
+ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), categorie_id = VALUES(categorie_id), denumire = VALUES(denumire), in_stoc = VALUES(in_stoc), stil = VALUES(stil), cantitate = VALUES(cantitate), pret = VALUES(pret);

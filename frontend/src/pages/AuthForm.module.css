@@ -1,0 +1,72 @@
+.wrap {
+    width: min(100%, 460px);
+    margin: 32px auto;
+    padding: clamp(22px, 5vw, 36px);
+}
+
+.wrap h1 {
+    margin: 8px 0;
+    font-size: clamp(1.7rem, 4vw, 2.2rem);
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.intro {
+    color: var(--muted);
+    margin: 0 0 22px;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 650;
+}
+
+.form input {
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-weight: 400;
+}
+
+.form input[aria-invalid="true"] {
+    border-color: var(--mare);
+}
+
+.alt {
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.demo {
+    display: grid;
+    gap: 5px;
+    margin-top: 20px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    font-size: 0.85rem;
+}
+
+.demo strong {
+    margin-bottom: 2px;
+}
