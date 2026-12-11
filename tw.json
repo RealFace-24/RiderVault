@@ -4,6 +4,8 @@
   "done": "inStoc",
   "sample": {
     "stil": "sport",
-    "cantitate": 5
+    "cantitate": 5,
+    "pret": 199.99,
+    "categorie": "helmets"
   }
 }
