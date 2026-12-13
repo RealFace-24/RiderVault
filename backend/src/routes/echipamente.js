@@ -1,13 +1,6 @@
 import { Router } from "express";
 import { validateProduct } from "../validation.js";
 
-const PRODUCT_SELECT = `
-    SELECT e.id, e.denumire, e.in_stoc AS inStoc, e.stil, e.cantitate,
-           e.pret, e.created_at AS createdAt,
-           c.slug AS categorie, c.nume AS categorieNume
-    FROM echipamente e
-    LEFT JOIN categorii c ON c.id = e.categorie_id`;
-
 async function findCategoryId(db, slug) {
     if (slug == null) return null;
     const [rows] = await db.execute("SELECT id FROM categorii WHERE slug = ?", [slug]);
@@ -23,7 +16,12 @@ export function createEchipamenteRouter(db) {
 
     router.get("/", async (req, res) => {
         const [rows] = await db.execute(
-            PRODUCT_SELECT + " WHERE e.user_id = ? ORDER BY e.id",
+            `SELECT e.id, e.denumire, e.in_stoc AS inStoc, e.stil, e.cantitate,
+                    e.pret, e.created_at AS createdAt,
+                    c.slug AS categorie, c.nume AS categorieNume
+             FROM echipamente e
+             LEFT JOIN categorii c ON c.id = e.categorie_id
+             WHERE e.user_id = ? ORDER BY e.id`,
             [req.user.id]
         );
         return res.json(rows.map(mapProduct));
@@ -31,7 +29,12 @@ export function createEchipamenteRouter(db) {
 
     router.get("/:id", async (req, res) => {
         const [rows] = await db.execute(
-            PRODUCT_SELECT + " WHERE e.id = ? AND e.user_id = ?",
+            `SELECT e.id, e.denumire, e.in_stoc AS inStoc, e.stil, e.cantitate,
+                    e.pret, e.created_at AS createdAt,
+                    c.slug AS categorie, c.nume AS categorieNume
+             FROM echipamente e
+             LEFT JOIN categorii c ON c.id = e.categorie_id
+             WHERE e.id = ? AND e.user_id = ?`,
             [req.params.id, req.user.id]
         );
         if (!rows.length) return res.status(404).json({ error: "Product not found." });
@@ -50,7 +53,12 @@ export function createEchipamenteRouter(db) {
             [req.user.id, categorieId, data.denumire, data.inStoc, data.stil, data.cantitate, data.pret]
         );
         const [rows] = await db.execute(
-            PRODUCT_SELECT + " WHERE e.id = ? AND e.user_id = ?",
+            `SELECT e.id, e.denumire, e.in_stoc AS inStoc, e.stil, e.cantitate,
+                    e.pret, e.created_at AS createdAt,
+                    c.slug AS categorie, c.nume AS categorieNume
+             FROM echipamente e
+             LEFT JOIN categorii c ON c.id = e.categorie_id
+             WHERE e.id = ? AND e.user_id = ?`,
             [result.insertId, req.user.id]
         );
         return res.status(201).json(mapProduct(rows[0]));
@@ -70,36 +78,32 @@ export function createEchipamenteRouter(db) {
         if (Object.keys(errors).length) {
             return res.status(400).json({ error: "Invalid product data.", details: errors });
         }
-        const columns = {
-            denumire: "denumire",
-            inStoc: "in_stoc",
-            stil: "stil",
-            cantitate: "cantitate",
-            pret: "pret",
-        };
-        const assignments = [];
-        const values = [];
-        for (const [field, column] of Object.entries(columns)) {
-            if (Object.hasOwn(data, field)) {
-                assignments.push(column + " = ?");
-                values.push(data[field]);
-            }
-        }
+        let categorieId = null;
         if (Object.hasOwn(data, "categorie")) {
-            const categorieId = await findCategoryId(db, data.categorie);
+            categorieId = await findCategoryId(db, data.categorie);
             if (categorieId === undefined) return res.status(400).json({ error: "Choose a valid product category." });
-            assignments.push("categorie_id = ?");
-            values.push(categorieId);
         }
-        if (!assignments.length) return res.status(400).json({ error: "No valid fields to update." });
-
-        values.push(req.params.id, req.user.id);
+        if (!Object.keys(data).length) return res.status(400).json({ error: "No valid fields to update." });
         await db.execute(
-            "UPDATE echipamente SET " + assignments.join(", ") + " WHERE id = ? AND user_id = ?",
-            values
+            `UPDATE echipamente
+             SET denumire = COALESCE(?, denumire),
+                 in_stoc = COALESCE(?, in_stoc),
+                 stil = COALESCE(?, stil),
+                 cantitate = COALESCE(?, cantitate),
+                 pret = COALESCE(?, pret),
+                 categorie_id = COALESCE(?, categorie_id)
+             WHERE id = ? AND user_id = ?`,
+            [data.denumire ?? null, data.inStoc ?? null, data.stil ?? null,
+                data.cantitate ?? null, data.pret ?? null, categorieId,
+                req.params.id, req.user.id]
         );
         const [rows] = await db.execute(
-            PRODUCT_SELECT + " WHERE e.id = ? AND e.user_id = ?",
+            `SELECT e.id, e.denumire, e.in_stoc AS inStoc, e.stil, e.cantitate,
+                    e.pret, e.created_at AS createdAt,
+                    c.slug AS categorie, c.nume AS categorieNume
+             FROM echipamente e
+             LEFT JOIN categorii c ON c.id = e.categorie_id
+             WHERE e.id = ? AND e.user_id = ?`,
             [req.params.id, req.user.id]
         );
         return res.json(mapProduct(rows[0]));
